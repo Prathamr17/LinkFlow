@@ -12,13 +12,20 @@ jobs:
   test:
     name: Run Backend Tests
     runs-on: ubuntu-latest
+    env:
+      DATABASE_URL: sqlite:///./linkflow-test.db
+      SECRET_KEY: ci-test-secret
+      ALGORITHM: HS256
+      REDIS_URL: redis://localhost:6379/0
+      CELERY_BROKER_URL: redis://localhost:6379/1
+      CELERY_RESULT_BACKEND: redis://localhost:6379/2
 
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set Up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v6
         with:
           python-version: "3.12"
 
