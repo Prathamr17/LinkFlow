@@ -1,7 +1,7 @@
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db
+from app.core.database import get_db, read_database
 from app.schemas.user import UserCreate, UserResponse
 from app.services.user_service import create_user
 
@@ -9,7 +9,7 @@ from app.schemas.user import LoginRequest, TokenResponse
 from app.services.user_service import authenticate_user
 from app.core.security import create_access_token
 
-from app.api.deps import get_current_user
+from app.api.deps import get_current_user_id, require_active_user
 from app.models.user import User
 
 router = APIRouter(
@@ -48,10 +48,8 @@ def register_user(
 )
 def login_user(
     login_data: LoginRequest,
-    db: Session = Depends(get_db)
 ):
     user = authenticate_user(
-        db=db,
         email=str(login_data.email),
         password=login_data.password
     )
@@ -75,6 +73,6 @@ def login_user(
     response_model=UserResponse
 )
 def get_me(
-    current_user: User = Depends(get_current_user)
-):
-    return current_user
+    user_id: int = Depends(get_current_user_id),
+) -> User:
+    return read_database(lambda db: require_active_user(db, user_id))

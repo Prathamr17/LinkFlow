@@ -1,11 +1,10 @@
 from sqlalchemy import select
-from sqlalchemy.orm import Session
 from sqlalchemy.exc import IntegrityError
+from sqlalchemy.orm import Session
 
+from app.core.database import read_database
+from app.core.security import hash_password, verify_password
 from app.models.user import User
-from app.core.security import hash_password
-
-from app.core.security import verify_password
 
 
 def create_user(
@@ -40,15 +39,12 @@ def create_user(
     return new_user
 
 def authenticate_user(
-    db: Session,
     email: str,
     password: str
-):
+) -> User | None:
     email = email.lower()
 
-    user = db.scalar(
-        select(User).where(User.email == email)
-    )
+    user = read_database(lambda db: db.scalar(select(User).where(User.email == email)))
 
     if not user:
         return None

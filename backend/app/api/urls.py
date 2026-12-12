@@ -2,37 +2,23 @@
 from fastapi import (
     APIRouter,
     HTTPException,
-    Request,
     Depends,
     status
 )
 from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
-from app.core.database import get_db
+from app.api.deps import get_current_user, get_current_user_id, unauthorized_error
+from app.core.database import get_db, read_database
+from app.core.rate_limiter import rate_limit_url_creation
+from app.models.user import User
 from app.schemas.url import URLCreate, URLResponse
 from app.services.url_service import (
     create_short_url,
-    get_url_by_code
-)
-
-from app.api.deps import get_current_user
-from app.models.user import User
-
-
-from fastapi import Depends, HTTPException, status
-from sqlalchemy.orm import Session
-
-from app.api.deps import get_current_user
-from app.models.user import User
-from app.schemas.url import URLResponse
-from app.services.url_service import (
-    create_short_url,
+    delete_user_url,
+    get_url_by_code,
     get_user_urls,
-    delete_user_url
 )
-
-from app.core.rate_limiter import rate_limit_url_creation
 
 router = APIRouter(
     prefix="/api/v1/urls",
@@ -73,13 +59,11 @@ def create_url(
 
 @router.get("/my", response_model=list[URLResponse])
 def list_my_urls(
-    db: Session = Depends(get_db),
-    current_user: User = Depends(get_current_user)
+    user_id: int = Depends(get_current_user_id),
 ):
-    urls = get_user_urls(
-        db=db,
-        user_id=current_user.id
-    )
+    urls = read_database(lambda db: get_user_urls(db, user_id))
+    if urls is None:
+        raise unauthorized_error()
 
     return [
         {
@@ -121,13 +105,8 @@ def remove_url(
 @router.get("/{short_code}")
 def redirect_url(
     short_code: str,
-    db: Session = Depends(get_db)
 ):
-
-    original_url = get_url_by_code(
-        db=db,
-        short_code=short_code
-    )
+    original_url = get_url_by_code(short_code)
 
     if original_url is None:
         raise HTTPException(
