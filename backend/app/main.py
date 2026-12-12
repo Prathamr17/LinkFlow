@@ -2,6 +2,7 @@ import logging
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.exc import SQLAlchemyError
 from starlette.concurrency import run_in_threadpool
 
@@ -17,6 +18,7 @@ from app.api.retry_demo import router as retry_demo_router
 from app.api.timeout_demo import router as timeout_demo_router
 
 from app.api.realtime import router as realtime_router
+from app.core.config import settings
 from app.core.database import warm_write_pool
 
 logger = logging.getLogger(__name__)
@@ -37,6 +39,14 @@ app = FastAPI(
     version = "1.0.0",
     lifespan=lifespan,
 )
+
+if settings.FRONTEND_ORIGIN:
+    app.add_middleware(
+        CORSMiddleware,
+        allow_origins=[settings.FRONTEND_ORIGIN],
+        allow_methods=["GET", "POST", "DELETE"],
+        allow_headers=["Authorization", "Content-Type"],
+    )
 
 app.include_router(url_router)
 app.include_router(auth_router)
