@@ -13,38 +13,45 @@ from app.models.user import User
 bearer_scheme = HTTPBearer(auto_error=False)
 
 
-def get_current_user(
-    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
-    db: Session = Depends(get_db)
-) -> User:
-
-    unauthorized = HTTPException(
+def unauthorized_error() -> HTTPException:
+    return HTTPException(
         status_code=status.HTTP_401_UNAUTHORIZED,
         detail="Invalid or expired authentication token",
         headers={"WWW-Authenticate": "Bearer"}
     )
 
-    if credentials is None:
-        raise unauthorized
 
-    token = credentials.credentials
+def get_current_user_id(
+    credentials: HTTPAuthorizationCredentials = Depends(bearer_scheme),
+) -> int:
+    if credentials is None:
+        raise unauthorized_error()
 
     try:
         payload = jwt.decode(
-            token,
+            credentials.credentials,
             settings.SECRET_KEY,
             algorithms=[settings.ALGORITHM],
             options={"require": ["exp", "sub"]}
         )
 
-        user_id = int(payload["sub"])
+        return int(payload["sub"])
 
     except (InvalidTokenError, ValueError, TypeError):
-        raise unauthorized
+        raise unauthorized_error()
 
+
+def get_current_user(
+    user_id: int = Depends(get_current_user_id),
+    db: Session = Depends(get_db),
+) -> User:
+    return require_active_user(db, user_id)
+
+
+def require_active_user(db: Session, user_id: int) -> User:
     user = db.get(User, user_id)
 
     if user is None or not user.is_active:
-        raise unauthorized
+        raise unauthorized_error()
 
     return user
