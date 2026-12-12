@@ -1,4 +1,5 @@
 
+from pydantic import AnyHttpUrl
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 
@@ -7,6 +8,7 @@ class Settings(BaseSettings):
     DATABASE_URL: str
     SECRET_KEY: str
     FRONTEND_ORIGIN: str | None = None
+    PUBLIC_SHORT_URL_PREFIX: AnyHttpUrl = AnyHttpUrl("http://127.0.0.1:8000/api/v1/urls")
     ALGORITHM: str = "HS256"
     ACCESS_TOKEN_EXPIRE_MINUTES: int = 30
     REDIS_URL: str = "redis://localhost:6379/0"

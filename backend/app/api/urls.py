@@ -9,8 +9,10 @@ from fastapi.responses import RedirectResponse
 from sqlalchemy.orm import Session
 
 from app.api.deps import get_current_user, get_current_user_id, unauthorized_error
+from app.core.config import settings
 from app.core.database import get_db, read_database
 from app.core.rate_limiter import rate_limit_url_creation
+from app.models.url import URL
 from app.models.user import User
 from app.schemas.url import URLCreate, URLResponse
 from app.services.url_service import (
@@ -24,6 +26,15 @@ router = APIRouter(
     prefix="/api/v1/urls",
     tags=["URL Management"]
 )
+
+
+def short_url_response(url: URL) -> URLResponse:
+    public_prefix = str(settings.PUBLIC_SHORT_URL_PREFIX).rstrip("/")
+    return URLResponse(
+        short_code=url.short_code,
+        short_url=f"{public_prefix}/{url.short_code}",
+        original_url=url.original_url,
+    )
 
 
 @router.post("", response_model=URLResponse)
@@ -44,18 +55,7 @@ def create_url(
         user_id=current_user.id
     )
 
-    return {
-        "id": url_record.id,
-        "short_code": url_record.short_code,
-        "short_url": (
-            f"http://127.0.0.1:8000/api/v1/urls/"
-            f"{url_record.short_code}"
-        ),
-        "original_url": url_record.original_url
-    }
-
-
-
+    return short_url_response(url_record)
 
 @router.get("/my", response_model=list[URLResponse])
 def list_my_urls(
@@ -65,18 +65,7 @@ def list_my_urls(
     if urls is None:
         raise unauthorized_error()
 
-    return [
-        {
-            "id": url.id,
-            "short_code": url.short_code,
-            "short_url": (
-                f"http://127.0.0.1:8000/api/v1/urls/"
-                f"{url.short_code}"
-            ),
-            "original_url": url.original_url
-        }
-        for url in urls
-    ]
+    return [short_url_response(url) for url in urls]
 
 @router.delete("/{short_code}")
 def remove_url(
