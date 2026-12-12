@@ -4,9 +4,6 @@ import {
   Link2,
   Zap,
   ShieldCheck,
-  BarChart3,
-  Globe,
-  Clock,
   CheckCircle2,
 } from 'lucide-react';
 import Logo from '../components/Logo';
@@ -21,28 +18,18 @@ const processSteps = [
   },
   {
     num: '2',
-    title: 'CLICK SHORTENER',
-    desc: 'Generate a clean, compact short code backed by Redis caching.',
+    title: 'SHORTEN YOUR LINK',
+    desc: 'Create a short link that’s easy to copy and share.',
   },
   {
     num: '3',
-    title: 'INSTANT REDIRECT',
-    desc: 'Fast 307 redirects with sub-millisecond cache lookups.',
+    title: 'SHARE YOUR LINK',
+    desc: 'Anyone with your short link can open the original page.',
   },
   {
     num: '4',
     title: 'MANAGE LINKS',
     desc: 'View, copy, and delete your owned links from one dashboard.',
-  },
-  {
-    num: '5',
-    title: 'BACKGROUND TASKS',
-    desc: 'Run Celery analytics reports and async jobs effortlessly.',
-  },
-  {
-    num: '6',
-    title: 'REALTIME STREAM',
-    desc: 'Monitor live WebSocket and SSE events directly in your workspace.',
   },
 ];
 
@@ -114,8 +101,7 @@ export default function LandingPage() {
           </h1>
 
           <p className="mt-5 text-base sm:text-lg text-[#383838] max-w-2xl mx-auto">
-            On a single platform, you&apos;ll find the tools you need to shorten URLs, manage
-            owned links, run background analytics, and stream realtime events.
+            Shorten URLs and manage your links from one dashboard.
           </p>
 
           <div className="mt-8 flex flex-wrap items-center justify-center gap-4">
@@ -153,14 +139,11 @@ export default function LandingPage() {
                     </p>
                     <h3 className="text-base font-bold text-[#101010]">Active Short Links</h3>
                   </div>
-                  <span className="px-2.5 py-1 rounded-lg bg-[#F4F7FE] text-[#1463FF] text-xs font-semibold">
-                    Live API
-                  </span>
                 </div>
                 <div className="space-y-2.5">
                   {[
                     { code: 'lf-launch', dest: 'https://linkflow.io/product/launch-2026' },
-                    { code: 'docs-v1', dest: 'https://docs.linkflow.io/api/v1/reference' },
+                    { code: 'help-center', dest: 'https://example.com/help' },
                     { code: 'promo-q4', dest: 'https://campaign.linkflow.io/q4-growth' },
                   ].map((item) => (
                     <div
@@ -169,7 +152,7 @@ export default function LandingPage() {
                     >
                       <div className="min-w-0">
                         <p className="text-sm font-semibold text-[#1463FF] truncate">
-                          /api/v1/urls/{item.code}
+                          /urls/{item.code}
                         </p>
                         <p className="text-xs text-[#383838] truncate">{item.dest}</p>
                       </div>
@@ -179,20 +162,11 @@ export default function LandingPage() {
                 </div>
               </div>
 
-              <div className="bg-[#1463FF] text-white rounded-xl p-5 flex flex-col justify-between">
-                <div>
-                  <p className="text-xs uppercase tracking-wider text-[#B1CBFF] font-semibold">
-                    Architecture
-                  </p>
-                  <h3 className="text-xl font-bold mt-1">FastAPI + Redis</h3>
-                  <p className="text-sm text-[#F4F7FE]/90 mt-2">
-                    JWT authentication, rate-limited URL creation, Celery workers, and WebSockets.
-                  </p>
-                </div>
-                <div className="mt-6 pt-4 border-t border-white/20 flex items-center justify-between text-xs font-medium">
-                  <span>Status: Healthy</span>
-                  <span>v1.0.0</span>
-                </div>
+              <div className="bg-[#1463FF] text-white rounded-xl p-5">
+                <h3 className="text-xl font-bold">Your link library</h3>
+                <p className="text-sm text-[#F4F7FE]/90 mt-2">
+                  Find an existing link, copy it again, or remove it when you’re done.
+                </p>
               </div>
             </div>
           </div>
@@ -202,15 +176,11 @@ export default function LandingPage() {
       {/* Ticker */}
       <div className="bg-[#1D1D21] border-y border-white/10 py-3.5 overflow-hidden">
         <div className="max-w-7xl mx-auto px-4 flex flex-wrap items-center justify-center gap-6 text-xs sm:text-sm font-semibold tracking-widest text-[#C2C2C2] uppercase">
-          <span>SHORTLINK</span>
+          <span>SHORTEN</span>
           <span className="text-[#1463FF]">•</span>
-          <span>CUSTOM MANAGEMENT</span>
+          <span>SHARE</span>
           <span className="text-[#1463FF]">•</span>
-          <span>RATE LIMITED</span>
-          <span className="text-[#1463FF]">•</span>
-          <span>CELERY TASKS</span>
-          <span className="text-[#1463FF]">•</span>
-          <span>REALTIME EVENTS</span>
+          <span>MANAGE</span>
         </div>
       </div>
 
@@ -222,8 +192,7 @@ export default function LandingPage() {
               Short &amp; Manage Your Link
             </h2>
             <p className="mt-4 text-[#C2C2C2] text-sm sm:text-base leading-relaxed">
-              Create short links in one click, manage your personal link library, and monitor
-              background tasks and realtime streams from a unified workspace.
+              Create short links in one click, then copy, search, or delete them from your link library.
             </p>
             <div className="mt-6 flex flex-wrap gap-3">
               <Link
@@ -271,11 +240,11 @@ export default function LandingPage() {
           <div className="text-center mb-12">
             <h2 className="text-2xl sm:text-4xl font-bold uppercase">Our Simple Process</h2>
             <p className="mt-2 text-sm text-[#C2C2C2]">
-              Everything you need to shorten, manage, and monitor links in one place.
+              Shorten a link, share it, and find it again when you need it.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {processSteps.map((step) => (
               <div
                 key={step.num}
@@ -316,8 +285,7 @@ export default function LandingPage() {
               Why Use Our Service
             </h2>
             <p className="mt-3 text-sm sm:text-base text-[#383838] leading-relaxed">
-              Built on FastAPI, PostgreSQL, Redis, and Celery for reliable, low-latency link
-              management and background processing.
+              Keep your short links in one place and control which ones stay active.
             </p>
             <Link
               to={user ? '/dashboard' : '/register'}
@@ -334,7 +302,7 @@ export default function LandingPage() {
                 <span className="text-2xl font-extrabold">Fast</span>
                 <Zap className="w-5 h-5 text-[#B1CBFF]" />
               </div>
-              <p className="text-xs text-[#F4F7FE]">Redis-cached 307 redirects</p>
+              <p className="text-xs text-[#F4F7FE]">Short links open their destination quickly</p>
             </div>
 
             <div className="rounded-2xl p-5 bg-[#F4F7FE] border border-[#B1CBFF]/50">
@@ -342,24 +310,9 @@ export default function LandingPage() {
                 <span className="text-2xl font-extrabold text-[#101010]">Secure</span>
                 <ShieldCheck className="w-5 h-5 text-[#1463FF]" />
               </div>
-              <p className="text-xs text-[#383838]">JWT Bearer authentication</p>
+              <p className="text-xs text-[#383838]">Only you can manage your links</p>
             </div>
 
-            <div className="rounded-2xl p-5 bg-[#F4F7FE] border border-[#B1CBFF]/50">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-2xl font-extrabold text-[#101010]">Async</span>
-                <BarChart3 className="w-5 h-5 text-[#1463FF]" />
-              </div>
-              <p className="text-xs text-[#383838]">Celery background workers</p>
-            </div>
-
-            <div className="rounded-2xl p-5 bg-[#F4F7FE] border border-[#B1CBFF]/50">
-              <div className="flex items-center justify-between mb-3">
-                <span className="text-2xl font-extrabold text-[#101010]">Live</span>
-                <Globe className="w-5 h-5 text-[#1463FF]" />
-              </div>
-              <p className="text-xs text-[#383838]">WebSocket &amp; SSE streams</p>
-            </div>
           </div>
         </div>
       </section>
@@ -372,8 +325,7 @@ export default function LandingPage() {
               Convert and Manage Your Links Now
             </h2>
             <p className="mt-2 text-sm text-[#C2C2C2] max-w-xl">
-              Create your account in seconds and start shortening, organizing, and monitoring
-              your links with LinkFlow.
+              Create an account to start shortening and organizing your links with LinkFlow.
             </p>
           </div>
           <Link
@@ -391,7 +343,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-[#383838]">
           <Logo size="sm" />
           <p className="text-xs text-[#383838]">
-            © {new Date().getFullYear()} LinkFlow. Built with FastAPI, React &amp; Tailwind CSS.
+            © {new Date().getFullYear()} LinkFlow.
           </p>
         </div>
       </footer>

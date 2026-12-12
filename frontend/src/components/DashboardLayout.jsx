@@ -3,8 +3,6 @@ import { NavLink, useNavigate } from 'react-router-dom';
 import {
   LayoutDashboard,
   Link2,
-  Activity,
-  Radio,
   LogOut,
   Menu,
   X,
@@ -16,8 +14,6 @@ import { useAuth } from '../context/AuthContext';
 const navItems = [
   { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard, end: true },
   { to: '/dashboard/links', label: 'My Links', icon: Link2 },
-  { to: '/dashboard/tasks', label: 'Background Tasks', icon: Activity },
-  { to: '/dashboard/realtime', label: 'Realtime Stream', icon: Radio },
 ];
 
 export default function DashboardLayout({ title, subtitle, onQuickCreate, children }) {
@@ -136,12 +132,6 @@ export default function DashboardLayout({ title, subtitle, onQuickCreate, childr
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-medium bg-[#F4F7FE] text-[#1463FF] border border-[#B1CBFF]">
-              <span className="w-2 h-2 rounded-full bg-[#1463FF]" />
-              API Connected
-            </span>
-          </div>
         </header>
 
         <main className="flex-1 p-4 sm:p-8 max-w-7xl w-full mx-auto">{children}</main>

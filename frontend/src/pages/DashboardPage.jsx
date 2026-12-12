@@ -12,18 +12,16 @@ import {
   Activity,
 } from 'lucide-react';
 import DashboardLayout from '../components/DashboardLayout';
+import DeleteLinkDialog from '../components/DeleteLinkDialog';
 import { urlsApi } from '../api/urls';
-import { tasksApi } from '../api/tasks';
-import { getErrorMessage } from '../api/client';
+import apiClient, { getErrorMessage } from '../api/client';
 import { useAuth, useMyLinks } from '../context/AuthContext';
 
 export default function DashboardPage() {
   const { user } = useAuth();
   const inputRef = useRef(null);
 
-  const { urls, loading, error: linksError, loadLinks, updateLinks } = useMyLinks();
-  const [deleteError, setDeleteError] = useState('');
-  const error = deleteError || linksError;
+  const { urls, loading, error, loadLinks, updateLinks } = useMyLinks();
   const [healthStatus, setHealthStatus] = useState('checking');
   const healthRequest = useRef(null);
 
@@ -31,12 +29,12 @@ export default function DashboardPage() {
   const [creating, setCreating] = useState(false);
   const [createError, setCreateError] = useState('');
   const [copiedCode, setCopiedCode] = useState('');
-  const [deletingCode, setDeletingCode] = useState('');
+  const [linkToDelete, setLinkToDelete] = useState(null);
 
   const loadHealth = useCallback(() => {
     if (healthRequest.current) return;
-    healthRequest.current = tasksApi.getHealth()
-      .then((health) => setHealthStatus(health?.status || 'healthy'))
+    healthRequest.current = apiClient.get('/health')
+      .then(({ data }) => setHealthStatus(data?.status || 'healthy'))
       .catch(() => setHealthStatus('unavailable'))
       .finally(() => { healthRequest.current = null; });
   }, []);
@@ -76,19 +74,6 @@ export default function DashboardPage() {
     }
   };
 
-  const handleDelete = async (shortCode) => {
-    setDeleteError('');
-    setDeletingCode(shortCode);
-    try {
-      await urlsApi.deleteUrl(shortCode);
-      updateLinks((prev) => prev.filter((item) => item.short_code !== shortCode));
-    } catch (err) {
-      setDeleteError(getErrorMessage(err, 'Failed to delete link.'));
-    } finally {
-      setDeletingCode('');
-    }
-  };
-
   const focusQuickCreate = () => {
     inputRef.current?.focus();
     inputRef.current?.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -123,18 +108,18 @@ export default function DashboardPage() {
           <p className="text-2xl font-bold text-[#101010] mt-2">
             {user?.is_active ? 'Active' : 'Inactive'}
           </p>
-          <p className="text-xs text-[#383838] mt-1">JWT Authenticated</p>
         </div>
 
         <div className="bg-white rounded-2xl p-5 border border-[#D6D6D6]/60 shadow-xs">
           <div className="flex items-center justify-between">
             <span className="text-xs font-semibold uppercase tracking-wider text-[#383838]">
-              Backend Service
+              Link Service
             </span>
             <Activity className="w-5 h-5 text-[#1463FF]" />
           </div>
-          <p className="text-2xl font-bold text-[#101010] mt-2 capitalize">{healthStatus}</p>
-          <p className="text-xs text-[#383838] mt-1">FastAPI + Redis</p>
+          <p className="text-2xl font-bold text-[#101010] mt-2 capitalize">
+            {healthStatus === 'healthy' ? 'Online' : healthStatus}
+          </p>
         </div>
       </div>
 
@@ -142,7 +127,7 @@ export default function DashboardPage() {
       <div className="bg-white rounded-2xl p-6 border border-[#D6D6D6]/60 shadow-xs mb-8">
         <h2 className="text-base font-bold text-[#101010] mb-1">Create a Short Link</h2>
         <p className="text-xs text-[#383838] mb-4">
-          Paste a destination URL below to generate a tracked short link.
+          Paste a destination URL to create a short link you can share.
         </p>
 
         {createError && (
@@ -189,7 +174,6 @@ export default function DashboardPage() {
           <button
             type="button"
             onClick={() => {
-              setDeleteError('');
               loadLinks(true);
               loadHealth();
             }}
@@ -274,16 +258,12 @@ export default function DashboardPage() {
 
                   <button
                     type="button"
-                    disabled={deletingCode === item.short_code}
-                    onClick={() => handleDelete(item.short_code)}
+                    onClick={() => setLinkToDelete(item)}
                     className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 disabled:opacity-50 cursor-pointer"
                     title="Delete link"
+                    aria-label={`Delete link ${item.short_code}`}
                   >
-                    {deletingCode === item.short_code ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="w-4 h-4" />
-                    )}
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -291,6 +271,9 @@ export default function DashboardPage() {
           </div>
         )}
       </div>
+      {linkToDelete && (
+        <DeleteLinkDialog link={linkToDelete} onDismiss={() => setLinkToDelete(null)} />
+      )}
     </DashboardLayout>
   );
 }

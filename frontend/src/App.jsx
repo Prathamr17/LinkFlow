@@ -6,8 +6,6 @@ import LoginPage from './pages/LoginPage';
 import RegisterPage from './pages/RegisterPage';
 import DashboardPage from './pages/DashboardPage';
 import LinksPage from './pages/LinksPage';
-import TasksPage from './pages/TasksPage';
-import RealtimePage from './pages/RealtimePage';
 
 export default function App() {
   return (
@@ -34,23 +32,6 @@ export default function App() {
               </ProtectedRoute>
             }
           />
-          <Route
-            path="/dashboard/tasks"
-            element={
-              <ProtectedRoute>
-                <TasksPage />
-              </ProtectedRoute>
-            }
-          />
-          <Route
-            path="/dashboard/realtime"
-            element={
-              <ProtectedRoute>
-                <RealtimePage />
-              </ProtectedRoute>
-            }
-          />
-
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </BrowserRouter>

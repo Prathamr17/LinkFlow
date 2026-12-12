@@ -8,19 +8,17 @@ import {
   Loader2,
   AlertCircle,
   Link2,
+  X,
 } from 'lucide-react';
 import DashboardLayout from '../components/DashboardLayout';
-import { urlsApi } from '../api/urls';
-import { getErrorMessage } from '../api/client';
+import DeleteLinkDialog from '../components/DeleteLinkDialog';
 import { useMyLinks } from '../context/AuthContext';
 
 export default function LinksPage() {
-  const { urls, loading, error: linksError, updateLinks } = useMyLinks();
+  const { urls, loading, error } = useMyLinks();
   const [search, setSearch] = useState('');
-  const [deleteError, setDeleteError] = useState('');
-  const error = deleteError || linksError;
   const [copiedCode, setCopiedCode] = useState('');
-  const [deletingCode, setDeletingCode] = useState('');
+  const [linkToDelete, setLinkToDelete] = useState(null);
 
   const handleCopy = async (shortUrl, shortCode) => {
     try {
@@ -32,41 +30,41 @@ export default function LinksPage() {
     }
   };
 
-  const handleDelete = async (shortCode) => {
-    setDeleteError('');
-    setDeletingCode(shortCode);
-    try {
-      await urlsApi.deleteUrl(shortCode);
-      updateLinks((prev) => prev.filter((item) => item.short_code !== shortCode));
-    } catch (err) {
-      setDeleteError(getErrorMessage(err, 'Failed to delete link.'));
-    } finally {
-      setDeletingCode('');
-    }
-  };
-
-  const filtered = urls.filter(
-    (u) =>
-      u.short_code.toLowerCase().includes(search.toLowerCase()) ||
-      u.original_url.toLowerCase().includes(search.toLowerCase())
+  const query = search.trim().toLowerCase();
+  const filtered = urls.filter(({ short_code, short_url, original_url }) =>
+    [short_code, short_url, original_url].some((value) => value.toLowerCase().includes(query))
   );
 
   return (
     <DashboardLayout title="My Links" subtitle="Search, copy, and manage all your shortened URLs">
       <div className="bg-white rounded-2xl border border-[#D6D6D6]/60 shadow-xs overflow-hidden">
         <div className="p-4 sm:p-6 border-b border-[#D6D6D6]/60 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="relative flex-1 max-w-md">
-            <Search className="w-4 h-4 text-[#383838] absolute left-3.5 top-1/2 -translate-y-1/2" />
-            <input
-              type="text"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Filter by short code or destination URL..."
-              className="w-full pl-10 pr-4 py-2 rounded-xl border border-[#D6D6D6] bg-[#F4F7FE]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#1463FF]"
-            />
+          <div role="search" className="flex-1 max-w-md">
+            <label htmlFor="link-search" className="mb-2 block text-sm font-semibold">Search links</label>
+            <div className="relative">
+              <Search aria-hidden="true" className="w-4 h-4 text-[#383838] absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <input
+                id="link-search"
+                type="search"
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                placeholder="Search by short link or destination"
+                className="w-full pl-10 pr-10 py-2 rounded-xl border border-[#D6D6D6] bg-[#F4F7FE]/50 text-sm focus:outline-none focus:ring-2 focus:ring-[#1463FF] [&::-webkit-search-cancel-button]:appearance-none"
+              />
+              {search && (
+                <button
+                  type="button"
+                  aria-label="Clear search"
+                  onClick={() => setSearch('')}
+                  className="absolute right-2 top-1/2 -translate-y-1/2 rounded-md p-1 text-[#383838] hover:bg-[#B1CBFF]/30"
+                >
+                  <X className="size-4" aria-hidden="true" />
+                </button>
+              )}
+            </div>
           </div>
-          <span className="text-xs font-semibold text-[#383838]">
-            {filtered.length} {filtered.length === 1 ? 'link' : 'links'}
+          <span aria-live="polite" className="text-xs font-semibold text-[#383838]">
+            {query ? `${filtered.length} of ${urls.length}` : urls.length} {urls.length === 1 ? 'link' : 'links'}
           </span>
         </div>
 
@@ -85,7 +83,9 @@ export default function LinksPage() {
         ) : filtered.length === 0 ? (
           <div className="p-12 text-center">
             <Link2 className="w-10 h-10 text-[#B1CBFF] mx-auto mb-3" />
-            <p className="text-sm font-semibold text-[#101010]">No matching links found</p>
+            <p className="text-sm font-semibold text-[#101010]">
+              {query ? 'No matching links found' : 'No links yet'}
+            </p>
           </div>
         ) : (
           <div className="divide-y divide-[#D6D6D6]/50">
@@ -140,16 +140,12 @@ export default function LinksPage() {
                   </a>
                   <button
                     type="button"
-                    disabled={deletingCode === item.short_code}
-                    onClick={() => handleDelete(item.short_code)}
+                    onClick={() => setLinkToDelete(item)}
                     className="p-1.5 rounded-lg border border-red-200 bg-red-50 hover:bg-red-100 text-red-600 disabled:opacity-50 cursor-pointer"
                     title="Delete link"
+                    aria-label={`Delete link ${item.short_code}`}
                   >
-                    {deletingCode === item.short_code ? (
-                      <Loader2 className="w-4 h-4 animate-spin" />
-                    ) : (
-                      <Trash2 className="w-4 h-4" />
-                    )}
+                    <Trash2 className="w-4 h-4" />
                   </button>
                 </div>
               </div>
@@ -157,6 +153,9 @@ export default function LinksPage() {
           </div>
         )}
       </div>
+      {linkToDelete && (
+        <DeleteLinkDialog link={linkToDelete} onDismiss={() => setLinkToDelete(null)} />
+      )}
     </DashboardLayout>
   );
 }
