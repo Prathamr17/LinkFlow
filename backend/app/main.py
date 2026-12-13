@@ -63,7 +63,7 @@ def root():
         "status": "running"
     }
 
-@app.get("/health", methods=["GET", "HEAD"])
+@app.api_route("/health", methods=["GET", "HEAD"])
 def health():
     return {
         "status": "healthy",
